@@ -126,7 +126,17 @@ kernel: nf_conntrack: table full, dropping packet
 5. **调大 conntrack 表**，并观察是否仍有 `table full`。
 6. 可把 4.2 的日志整理成 hostapd/wifi-scripts 上游 issue。
 
-## 8. 附录：取证方法
+## 8. 后续观察（2026-11-30）
+
+- 12:57 关闭 BSS Load（8 个 BSS `bss_load_update_period=0`）后执行 reload，5G 因
+  ch48/160MHz 进入 CAC，**12:57–13:00:43 不可用**；期间一次测速得到 391/452 Mbps，
+  属于空窗/刚重连的瞬态，不代表稳态。
+- 13:14 / 14:55 客户端重连 5G：iPhone 协商 **2401.9 / 2401.9 Mbps，160MHz
+  EHT-MCS11 NSS2**；自建 Speedtest（内网 NAS）恢复正常。
+- 结论：无线链路正常；继续观察关闭 BSS Load 后是否还会出现 #25549 的 beacon 异常，
+  以及长期是否再出现 MLD/SSID 消失。
+
+## 9. 附录：取证方法
 
 - Graylog：`http://<graylog>:9000`，source 字段 `XR1710G`；
   查询示例（需 token，token 不入库）：
