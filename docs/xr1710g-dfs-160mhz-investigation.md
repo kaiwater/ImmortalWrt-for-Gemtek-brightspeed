@@ -101,7 +101,36 @@ MacBook（Wi-Fi 6）：tx 864.8 / rx 1200.9 Mbps，80MHz HE-MCS8/11 NSS2
    （见 `docs/xr1710g-mlo-disappearance-report.md`）。
 4. 任何“测速偏低”先确认不在 CAC 窗口内，再看 station 协商速率。
 
-## 6. 复现/取证命令
+## 6. reload vs 冷启动：带宽差异验证（2026-12-01）
+
+现场有一种说法：**reload 后 5G 能用但只到 80 MHz，冷重启后才恢复 160 MHz**。
+判据应当是 **AP 的工作带宽**（`iw dev phy0.1-ap0 info` 的 `width`），
+而不是 `station dump` 里的 `tx/rx bitrate`——后者只代表某个客户端当时协商到的带宽。
+
+实测与日志：
+
+| 场景 | `iw dev phy0.1-ap0 info` | 说明 |
+|---|---|---|
+| 冷启动后（uptime 23 min） | `channel 48, width 160 MHz` | 160 MHz |
+| 配置未变的 `wifi reload` | `channel 48, width 160 MHz` | 无 CAC（配置无变化），仍 160 MHz |
+| Graylog 07:16–07:52Z（15:16–15:52 CST） | 所有 `DFS-CAC-COMPLETED` 均为 `chan_width=5` | 5 = 160 MHz |
+| 15:43 那次无 CAC 的 `AP-ENABLED` | 对应手动 `149/EHT80` | 非 DFS，立即启用 |
+
+同窗口的 `DFS-CAC-START` 均为 `width=2`（hostapd 的 160 MHz 枚举），
+`DFS-CAC-COMPLETED` 为 `chan_width=5`，且没有 `DFS-RADAR-DETECTED`。
+
+结论（就现有证据）：
+
+- **不支持“AP 在 reload 后自动降到 80 MHz”**；成功 CAC 的场景 AP 都是 160 MHz。
+- 80 MHz 的读数更可能来自**客户端协商**（例如 HE 80 MHz 的 MacBook），
+  或来自 `AP-DISABLED` 的启动失败窗口（此时 `iw` 根本没有可用带宽）。
+- 没有雷达命中记录，因此也不能归因于雷达触发的 30 分钟 NOP。
+
+若要彻底坐实，需要一次“**改一个 5G BSS 参数触发 reload**”的测试，
+同时记录 `iw dev phy0.1-ap0 info` 的 `width` 与 `station dump` 的速率；
+仅改无关键（如 `bss_load_update_period`）可能不会触发 radio 重启。
+
+## 7. 复现/取证命令
 
 ```sh
 # 监管与信道
