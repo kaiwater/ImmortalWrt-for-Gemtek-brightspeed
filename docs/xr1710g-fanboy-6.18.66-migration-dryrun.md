@@ -212,3 +212,13 @@ make -j$(nproc) world
 - 构建时用 `REVISION=5b5fc0b16d BUILD_BRANCH=fanboy66
   VERSION_BUILD_COMMIT=5b5fc0b16d` 覆盖，避免快照树 `git init` 产生的
   `r0-acca58d … master acca58d0` 版本串
+
+## 13. 5G EHT160 复测（同日稍后）
+
+- 现象：切到 EHT160 后 ACS 报 `Failed to compute ideal channel`，`AP-DISABLED`
+- 原因：`acs_exclude_dfs=1`。CN 的 160MHz 块（ch36–64、ch100–128）都含 DFS，
+  5725–5850 只有 80MHz 宽；排除 DFS 后没有任何可用的 160MHz 频道
+- 处理：`acs_exclude_dfs=0`；ACS 选 ch56 → 主信道 ch52，CAC 60s，`AP-ENABLED`
+- 复测：EHT160 / ch52 / 160MHz / 2×2 EHT-MCS11，实测 **1717 / 1693 Mbps**
+- 第 11 节记录的“AP→STA 回退到 20MHz、下载 150–390M”未再复现，
+  暂归因于当时的 ACS/频道状态，继续观察
