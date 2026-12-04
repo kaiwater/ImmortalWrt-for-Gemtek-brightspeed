@@ -10,6 +10,12 @@
 # Dropped by request: istorex, pbr, adguardhome, OpenClash, argon-config,
 # daed, samba_ksmbd (no USB storage use case).
 
+# ---------- package manager ----------
+# fanboy/OpenWrt's apk package has mbedtls/openssl variants and no plain
+# "apk"; the ImmortalWrt seed disables both, leaving the image without a
+# package manager. Pin the default variant.
+CONFIG_PACKAGE_apk-mbedtls=y
+
 # ---------- proxy ----------
 CONFIG_PACKAGE_luci-app-passwall=y
 CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Haproxy=y
