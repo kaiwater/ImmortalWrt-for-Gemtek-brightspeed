@@ -15,7 +15,10 @@
 
 参考 `kaiwater/wrt_release` 的 AP8220 `compile_base` + `proxy`：
 
-- 透明代理：**passwall + sing-box**
+- 透明代理：**passwall + sing-box + OpenClash 完整版**
+  - OpenClash 的 LuCI 前端来自 feeds；内核由仓库内 `package/net/openclash-core`
+    提供（钉在 OpenClash `core` 分支的固定 commit，装成
+    `/etc/openclash/core/clash_meta`），首次启动无需联网下载内核
 - 应用：lucky、smartdns、ttyd、upnp、wol、filemanager、commands、zerotier、autoreboot、vlmcsd、ddns-go、rtp2httpd、btop、htop
 - 工具：chinadns-ng、coreutils、socat、screen、tcpdump、nano、iperf3、xz-utils、bc、hostapd-utils、umdns、dmesg、bind-dig、bash、at、openssl-util、openssh-client、zram
 - `libffi`：仅为构建期修复（python3 以 `--with-system-ffi` 编译但 feed 未声明 target libffi 依赖），不是用户功能
@@ -38,7 +41,7 @@ libffi 3.8.0），行为与上游一致，后续同步上游时该目录内容�
 
 - istorex / pbr / adguardhome
 - luci-app-oaf：naoki66 的 feeds 里没有 OpenAppFilter，需要额外第三方 feed 才能编入，故不启用
-- OpenClash / argon-config / daed
+- argon-config / daed
 - samba_ksmbd（没有 USB 存储需求）
 - 2010 专用内容
 - `custom/files/etc/uci-defaults/99-custom-network.sh`（不再强制 192.168.5.1）

@@ -6,9 +6,10 @@
 # not listed here: they are defined by the target/device profile and the
 # author's DEVICE_PACKAGES.
 #
-# Proxy: passwall + sing-box (reference: kaiwater/wrt_release proxy.config).
-# Dropped by request: istorex, pbr, adguardhome, OpenClash, argon-config,
-# daed, samba_ksmbd (no USB storage use case).
+# Proxy: passwall + sing-box + OpenClash (reference: kaiwater/wrt_release
+# proxy.config).
+# Dropped by request: istorex, pbr, adguardhome, argon-config, daed,
+# samba_ksmbd (no USB storage use case).
 
 # ---------- package manager ----------
 # fanboy/OpenWrt's apk package has mbedtls/openssl variants and no plain
@@ -28,6 +29,13 @@ CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin=y
 CONFIG_PACKAGE_sing-box=y
 CONFIG_PACKAGE_xray-core=y
 CONFIG_PACKAGE_xray-plugin=y
+
+# OpenClash (full): the feed app is the LuCI frontend only. openclash-core is
+# our repo-local package (package/net/openclash-core) that bundles the official
+# pinned aarch64 mihomo (Meta) binary as /etc/openclash/core/clash_meta, so the
+# image works without downloading a core at runtime.
+CONFIG_PACKAGE_luci-app-openclash=y
+CONFIG_PACKAGE_openclash-core=y
 
 # ---------- applications ----------
 # Board-specific LuCI apps. pbodq2's device block used to force these into the
