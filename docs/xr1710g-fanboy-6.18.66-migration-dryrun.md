@@ -222,3 +222,24 @@ make -j$(nproc) world
 - 复测：EHT160 / ch52 / 160MHz / 2×2 EHT-MCS11，实测 **1717 / 1693 Mbps**
 - 第 11 节记录的“AP→STA 回退到 20MHz、下载 150–390M”未再复现，
   暂归因于当时的 ACS/频道状态，继续观察
+
+## 14. CPU 频率与 1400 MHz（2026-12-04）
+
+- DTS turbo OPP：`1250/1300/1350/1400 MHz`；`boost=0` 时
+  `cpuinfo_max_freq=1200000`，1400 不在 `scaling_available_frequencies` 里
+- 镜像默认改为 `boost=1`
+  （`target/linux/airoha/an7581/base-files/etc/config/cpufreq`）：
+  - `sysupgrade` 保留配置 → 沿用当前值
+  - 恢复出厂 / `-n` 刷机 → 仍是 1.4G
+  - 注意 `cpufreq` init 脚本读的是**名为 `settings` 的 section**
+    （`config_get_bool boost settings boost 0`），只写 `cpufreq.cpufreq.boost` 不生效
+- `luci-app-airoha-npu` 的 Direct PLL 依赖 `/dev/mem`，本内核未开 `CONFIG_DEVMEM`，
+  原实现读回 0 并显示 `CPU set to 0 MHz`。已修改：
+  - 700–1400 MHz 走 cpufreq OPP + boost，不再写 PLL 寄存器
+  - >1400 MHz 在没有 `/dev/mem` 时返回明确错误
+  - `getStatus` 的 `pll_freq_mhz` 回退到 `scaling_cur_freq`
+  - `setMaxFreq` 同时接受 `scaling_boost_frequencies`
+- 实测（新 RPC 放 `/tmp` 调用）：
+  `1400 → {"result":"ok","actual_mhz":1400}`；
+  `1600 → only OPP frequencies (700-1400 MHz) are supported without /dev/mem`
+- 代码：fanboy 分支 `fanboy-ubi2`（`f261932` + `d09c3f9`）
