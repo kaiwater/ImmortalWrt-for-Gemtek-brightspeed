@@ -37,7 +37,7 @@
 9997  send Beacon rate table again after full reset
 ```
 
-### 3.2 fanboy 自带、替代 pbodq2 的 mt76 补丁
+### 3.2 fanboy 自带的 mt76 补丁（不能完全替代旧回填）
 
 ```
 0001  token/NPU debugfs counters
@@ -52,13 +52,16 @@
 101   mt76x2u limit TX A-MSDUs to 3 kB at SuperSpeed
 ```
 
-> pbodq2 基线里的 `NoTengoBattery` 握手补丁和 `hurryman-9990/9991/9992`
-> **不再带入**（fanboy 的 0005/0006/0007/0008 是同一方向的新版本）；
-> 需要在构建后确认 rx 负载与 6 GHz 行为没有回退。
+> **修正（评审反馈）**：fanboy 的 0005/0006/0007/0008 并不能完全替代
+> `NoTengoBattery` 握手补丁和 `hurryman-9990/9991/9992`。预演分支已把这 4 个
+> 补丁恢复到 `package/kernel/mt76/patches/`，与 fanboy 的 10 个补丁一起按序应用，
+> 共 **19 个补丁全部 OK**（在 mt76 `0936617d` 上逐条验证）。
+> 运行时仍需确认 rx 负载、6 GHz 与 TX-free 行为没有回退。
 
 ### 3.3 需要单独确认的板级内核补丁
 
-pbodq2 基线（Morgan 的 20 个提交）里这些补丁在 fanboy 6.18.66 **不存在**：
+pbodq2 基线（Morgan 的 20 个提交）里这些补丁在 fanboy 6.18.66 **不存在**，
+**预演分支已恢复**（提交 `258c9b6`），但必须实机验证：
 
 ```
 YYH-203 pinctrl: fix pcie reset pins
@@ -90,7 +93,13 @@ DEVICE_COMPAT_MESSAGE := Partition table has been changed ...
 - feeds：保留我们的 `feeds.conf.default`（immortalwrt）+ `patches/feeds`，
   在 fanboy 树上重新 `feeds update -a && feeds install -a`。
 
-## 5. 构建前检查清单
+## 5. 升级安全：Wi-Fi 校准数据保护
+
+主线修复 `fb742de8e512`（PR #26928，EEPROM 短读时保留原 UBI 卷，避免升级写入损坏
+Wi-Fi 校准）已包含在 fanboy `ubi2` 中（`compare`: ahead_by=195, behind_by=0）。
+因此迁移到 6.18.66 的升级路径具备该保护；仍建议刷机前按约定备份配置与固件。
+
+## 6. 构建前检查清单
 
 1. YYH/PCIe/PHY 补丁是否需要回填（见 §3.3）。
 2. `make defconfig` 后检查 `.config` 差异：被移除的符号、新增的默认包。
@@ -100,7 +109,7 @@ DEVICE_COMPAT_MESSAGE := Partition table has been changed ...
 6. 构建后按既有流程：iCloud 备份 → `sysupgrade -F` → 冷启动 →
    1.7 Gbps 内网测速、PPE entries、OAF、passwall、Xray、CA 黑名单。
 
-## 6. 风险
+## 7. 风险
 
 - **6.18.66 是较新的内核**：带来 L1 修复，也可能有新回归，需一轮 soak。
 - **fanboy `ubi2` 每日 rebase**：构建必须钉 `5b5fc0b16d`（或当时的固定 sha）。
@@ -108,9 +117,11 @@ DEVICE_COMPAT_MESSAGE := Partition table has been changed ...
 - **compat 1.0/2.0**：预演分支已补 2.0；若上游后续修正，需要对齐。
 - **移植补丁取舍**：NoTengoBattery/hurryman/YYH 的移除需要用实机行为验证，而不是只看编译。
 
-## 7. 预演产物位置
+## 8. 预演产物位置
 
 - 预演树：`/Users/bob/Other/iwrt-local/fanboy66-dryrun`（shallow clone，分支 `dryrun`，
   33 个 overlay 提交 + compat 2.0 提交）
 - overlay patch 导出：`/Users/bob/Other/iwrt-local/migration-patches/`（33 个）
+- 源码快照（供评审/上传）：`/Users/bob/Other/iwrt-local/xr1710g-dryrun.tar.gz`
+  （`git archive dryrun`，18 MB，sha256 `5b541a539fc1b196…`）
 - 本文档：`docs/xr1710g-fanboy-6.18.66-migration-dryrun.md`
