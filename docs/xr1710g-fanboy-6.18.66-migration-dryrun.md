@@ -134,7 +134,29 @@ Wi-Fi 校准）已包含在 fanboy `ubi2` 中（`compare`: ahead_by=195, behind_
 - **compat 1.0/2.0**：预演分支已补 2.0；若上游后续修正，需要对齐。
 - **移植补丁取舍**：NoTengoBattery/hurryman/YYH 的移除需要用实机行为验证，而不是只看编译。
 
-## 9. 预演产物位置
+## 9. 构建树准备（Lima，2026-12-04）
+
+- 树：`/mnt/qnap/projects/xr1710g/fanboy66`（dryrun 快照 + 评审修订补丁）
+- `dl` 软链到 `/mnt/qnap/dl`；ccache 使用 `/mnt/qnap/ccache`
+- `./scripts/feeds update -a && install -a` 成功；5 个 feed 补丁应用
+- `make defconfig` 成功（只有未选包 fwknopd/iptables 的递归依赖提示）
+- 板级 LuCI 包都在：`luci-app-airoha-flowsense`、`luci-app-airoha-npu`、
+  `luci-app-w1700k-fancontrol`、`luci-app-mlo`
+- 已应用评审补丁：YYH 补丁剩 4 个（220 移除），DTS `wait-for-pcie0-perst` 已加，
+  mt76 19 个补丁
+
+**踩坑**：只跑 `make target/linux/compile` 会在 kernel 配置阶段失败
+（`staging_dir/host/bin/m4` 不存在）——必须先构建 host 工具和工具链：
+
+```sh
+make -j$(nproc) tools/install
+make -j$(nproc) toolchain/install
+make -j$(nproc) target/linux/compile
+make -j$(nproc) package/kernel/mt76/compile
+make -j$(nproc) world
+```
+
+## 10. 预演产物位置
 
 - 预演树：`/Users/bob/Other/iwrt-local/fanboy66-dryrun`（shallow clone，分支 `dryrun`，
   33 个 overlay 提交 + compat 2.0 提交）
