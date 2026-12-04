@@ -200,3 +200,15 @@ make -j$(nproc) world
 - 内核固定 OpenClash `core` 分支 commit `261e1995…`，装为
   `/etc/openclash/core/clash_meta`（`Mihomo Meta alpha-gbc76c13`）
 - 镜像 110.4 MB；`rootfs_data` 由 326 MiB 自动缩到 281 MiB，`sysupgrade` 正常
+
+## 12. 发布（2026-12-04）
+
+- Tag：`fanboy66-20261204-5b5fc0b1`
+- Release：`ImmortalWrt for XR1710G (fanboy 6.18.66) 20261204-5b5fc0b1`
+- 镜像：`immortalwrt-pbodq2-xr1710g-snapshot-20261204-093049-…-sysupgrade.itb`
+  （110.4 MB，sha256 `28456627d866ca67…`）
+- 版本串：`ImmortalWrt pbodq2 XR1710G SNAPSHOT 5b5fc0b16d 20261204 093017
+  fanboy66 5b5fc0b16d`
+- 构建时用 `REVISION=5b5fc0b16d BUILD_BRANCH=fanboy66
+  VERSION_BUILD_COMMIT=5b5fc0b16d` 覆盖，避免快照树 `git init` 产生的
+  `r0-acca58d … master acca58d0` 版本串
