@@ -66,10 +66,15 @@ pbodq2 基线（Morgan 的 20 个提交）里这些补丁在 fanboy 6.18.66 **�
 ```
 YYH-203 pinctrl: fix pcie reset pins
 YYH-204 pinctrl: mux requested AN7581 pins as GPIO
-YYH-220-11 phy: initialize USB2 SerDes for PCIe
+YYH-220-11 phy: initialize USB2 SerDes for PCIe   ← 已移除
 YYH-914  PCI: mediatek-gen3: configure EN7581 link before PERST
 YYH-914b PCI: mediatek-gen3: coordinate EN7581 dual-HIF PERST
 ```
+
+**YYH-220-11 在 6.18.66 上不可用**：它引用的 `drivers/phy/airoha/phy-airoha-usb.c`
+已不存在（7 个 hunk 全部失败）。移除后，按 OpenWrt 顺序重放
+generic + Airoha 共 **785/785** 个内核补丁通过（评审在哈希匹配的 Linux 6.18.66
+源码上独立验证）。PCIe2 在新 SCU SerDes 路径上的实际链路表现仍需上板验证。
 
 fanboy 自带 `256-02 clk-en7523 PCIe PERSTOUT`、`202-25 pinctrl pon_alt` 等，可能已覆盖部分功能。
 **必须在 6.18.66 上逐项验证**（PCIe 枚举、10G WAN、NPU mailbox、USB2/SerDes），再决定是否回填。
@@ -93,13 +98,25 @@ DEVICE_COMPAT_MESSAGE := Partition table has been changed ...
 - feeds：保留我们的 `feeds.conf.default`（immortalwrt）+ `patches/feeds`，
   在 fanboy 树上重新 `feeds update -a && feeds install -a`。
 
-## 5. 升级安全：Wi-Fi 校准数据保护
+## 5. XR1710G PCIe DTS 修订
+
+评审发现原快照的 XR1710G DTS 缺少 PCIe2 的启用等待逻辑。已在
+`an7581-gemtek_xr1710g-ubi.dts` 补上：
+
+```
+&pcie0  -> Gen3
+&pcie2  -> Gen2, airoha,wait-for-pcie0-perst, airoha,scu = <&scuclk>
+```
+
+评审侧已编译 DTB 并反编译核对（PCIe0 Gen3 / PCIe2 Gen2）；实际链路仍需冷启动验证。
+
+## 6. 升级安全：Wi-Fi 校准数据保护
 
 主线修复 `fb742de8e512`（PR #26928，EEPROM 短读时保留原 UBI 卷，避免升级写入损坏
 Wi-Fi 校准）已包含在 fanboy `ubi2` 中（`compare`: ahead_by=195, behind_by=0）。
 因此迁移到 6.18.66 的升级路径具备该保护；仍建议刷机前按约定备份配置与固件。
 
-## 6. 构建前检查清单
+## 7. 构建前检查清单
 
 1. YYH/PCIe/PHY 补丁是否需要回填（见 §3.3）。
 2. `make defconfig` 后检查 `.config` 差异：被移除的符号、新增的默认包。
@@ -109,7 +126,7 @@ Wi-Fi 校准）已包含在 fanboy `ubi2` 中（`compare`: ahead_by=195, behind_
 6. 构建后按既有流程：iCloud 备份 → `sysupgrade -F` → 冷启动 →
    1.7 Gbps 内网测速、PPE entries、OAF、passwall、Xray、CA 黑名单。
 
-## 7. 风险
+## 8. 风险
 
 - **6.18.66 是较新的内核**：带来 L1 修复，也可能有新回归，需一轮 soak。
 - **fanboy `ubi2` 每日 rebase**：构建必须钉 `5b5fc0b16d`（或当时的固定 sha）。
@@ -117,11 +134,13 @@ Wi-Fi 校准）已包含在 fanboy `ubi2` 中（`compare`: ahead_by=195, behind_
 - **compat 1.0/2.0**：预演分支已补 2.0；若上游后续修正，需要对齐。
 - **移植补丁取舍**：NoTengoBattery/hurryman/YYH 的移除需要用实机行为验证，而不是只看编译。
 
-## 8. 预演产物位置
+## 9. 预演产物位置
 
 - 预演树：`/Users/bob/Other/iwrt-local/fanboy66-dryrun`（shallow clone，分支 `dryrun`，
   33 个 overlay 提交 + compat 2.0 提交）
 - overlay patch 导出：`/Users/bob/Other/iwrt-local/migration-patches/`（33 个）
+- 评审修订补丁：`/Users/bob/Downloads/xr1710g-6.18.66-prebuild.patch`
+  （YYH-220 移除 + PCIe DTS + hurryman-9991 零 NSS 修正；已应用到 dryrun 分支）
 - 源码快照（供评审/上传）：`/Users/bob/Other/iwrt-local/xr1710g-dryrun.tar.gz`
   （`git archive dryrun`，18 MB，sha256 `5b541a539fc1b196…`）
 - 本文档：`docs/xr1710g-fanboy-6.18.66-migration-dryrun.md`
