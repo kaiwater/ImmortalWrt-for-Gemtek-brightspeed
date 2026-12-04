@@ -166,3 +166,37 @@ make -j$(nproc) world
 - 源码快照（供评审/上传）：`/Users/bob/Other/iwrt-local/xr1710g-dryrun.tar.gz`
   （`git archive dryrun`，18 MB，sha256 `5b541a539fc1b196…`）
 - 本文档：`docs/xr1710g-fanboy-6.18.66-migration-dryrun.md`
+
+## 11. 首轮实机验证（2026-12-04）
+
+镜像 `immortalwrt-pbodq2-xr1710g-snapshot-20261204-061733-…`（89.5 MB）
+刷入并在 `gemtek,xr1710g-ubi` 上启动：
+
+| 项 | 结果 |
+|---|---|
+| 内核 | 6.18.66 |
+| board / compat | `gemtek,xr1710g-ubi` / 2.0（`sysupgrade -T` 通过，无需 `-F`） |
+| PCIe | 2 × MT7996（primary + secondary） |
+| WAN / eth0 | 10000 Mb/s，carrier=1 |
+| NPU | airoha-npu 0.8 / mt7996e NPU 0.8 |
+| dmesg | SER/复位/固件崩溃/RCU stall = 0 |
+| 5G | ch52 160MHz，EHT-MCS11 NSS2，2401.9/2401.9 Mbps，signal ≈ -44 dBm |
+
+### 已修问题
+
+- 镜像缺 `apk`：ImmortalWrt seed 关掉了两个 apk variant，fanboy 基础树因此没有
+  包管理器。`custom/config.fragment` 固定 `CONFIG_PACKAGE_apk-mbedtls=y`。
+- `luci-app-airoha-flowsense` / `luci-app-w1700k-fancontrol` 缺失：pbodq2 的设备块
+  会强制选中，fanboy profile 不会。已 pin 进 fragment。
+- 5G 吞吐异常：下载 148–389 Mbps、上传 907–1347 Mbps。采样显示下载掉速时
+  station `tx bitrate` 跌到 **143.3 Mbps（约 20 MHz / 1SS）**，随后几秒内爬回
+  2401.9；`token_count` 最大仅 11、TX 队列始终为 0，基本排除 txfree token 泄漏。
+  带宽回退方向只在 AP→STA，怀疑 EHT rate control（`hurryman-9990`）或客户端
+  主动缩小接收带宽（iPhone 低电量模式）。待对照 HE160 / EHT80。
+
+### OpenClash 完整版（同批次重编）
+
+- `luci-app-openclash` 0.48.002（feeds）+ 仓库内 `package/net/openclash-core`
+- 内核固定 OpenClash `core` 分支 commit `261e1995…`，装为
+  `/etc/openclash/core/clash_meta`（`Mihomo Meta alpha-gbc76c13`）
+- 镜像 110.4 MB；`rootfs_data` 由 326 MiB 自动缩到 281 MiB，`sysupgrade` 正常
