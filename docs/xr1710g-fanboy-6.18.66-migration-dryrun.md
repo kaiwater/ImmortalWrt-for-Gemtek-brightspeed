@@ -136,7 +136,7 @@ Wi-Fi 校准）已包含在 fanboy `ubi2` 中（`compare`: ahead_by=195, behind_
 
 ## 9. 构建树准备（Lima，2026-12-04）
 
-- 树：`/mnt/qnap/projects/xr1710g/fanboy66`（dryrun 快照 + 评审修订补丁）
+- 树：`/mnt/qnap/projects/xr1710g/fanboy-ubi2`（dryrun 快照 + 评审修订补丁）
 - `dl` 软链到 `/mnt/qnap/dl`；ccache 使用 `/mnt/qnap/ccache`
 - `./scripts/feeds update -a && install -a` 成功；5 个 feed 补丁应用
 - `make defconfig` 成功（只有未选包 fwknopd/iptables 的递归依赖提示）
@@ -158,13 +158,13 @@ make -j$(nproc) world
 
 ## 10. 预演产物位置
 
-- 预演树：`/Users/bob/Other/iwrt-local/fanboy66-dryrun`（shallow clone，分支 `dryrun`，
+- 预演树：`/Users/bob/Other/iwrt-local/fanboy-ubi2-dryrun`（shallow clone，分支 `fanboy-ubi2`，
   33 个 overlay 提交 + compat 2.0 提交）
 - overlay patch 导出：`/Users/bob/Other/iwrt-local/migration-patches/`（33 个）
 - 评审修订补丁：`/Users/bob/Downloads/xr1710g-6.18.66-prebuild.patch`
-  （YYH-220 移除 + PCIe DTS + hurryman-9991 零 NSS 修正；已应用到 dryrun 分支）
+  （YYH-220 移除 + PCIe DTS + hurryman-9991 零 NSS 修正；已应用到 fanboy-ubi2 分支）
 - 源码快照（供评审/上传）：`/Users/bob/Other/iwrt-local/xr1710g-dryrun.tar.gz`
-  （`git archive dryrun`，18 MB，sha256 `5b541a539fc1b196…`）
+  （`git archive fanboy-ubi2`，18 MB，sha256 `5b541a539fc1b196…`）
 - 本文档：`docs/xr1710g-fanboy-6.18.66-migration-dryrun.md`
 
 ## 11. 首轮实机验证（2026-12-04）
@@ -203,13 +203,13 @@ make -j$(nproc) world
 
 ## 12. 发布（2026-12-04）
 
-- Tag：`fanboy66-20261204-5b5fc0b1`
-- Release：`ImmortalWrt for XR1710G (fanboy 6.18.66) 20261204-5b5fc0b1`
-- 镜像：`immortalwrt-pbodq2-xr1710g-snapshot-20261204-093049-…-sysupgrade.itb`
-  （110.4 MB，sha256 `28456627d866ca67…`）
-- 版本串：`ImmortalWrt pbodq2 XR1710G SNAPSHOT 5b5fc0b16d 20261204 093017
-  fanboy66 5b5fc0b16d`
-- 构建时用 `REVISION=5b5fc0b16d BUILD_BRANCH=fanboy66
+- Tag：`fanboy-ubi2-20261204-5b5fc0b1`
+- Release：`ImmortalWrt for XR1710G (fanboy-ubi2 6.18.66) 20261204-5b5fc0b1`
+- 镜像：`immortalwrt-pbodq2-xr1710g-snapshot-20261204-103432-…-sysupgrade.itb`
+  （110.4 MB，sha256 `3d307101ee995c61…`）
+- 版本串：`ImmortalWrt pbodq2 XR1710G SNAPSHOT 5b5fc0b16d 20261204 103358
+  fanboy-ubi2 5b5fc0b16d`
+- 构建时用 `REVISION=5b5fc0b16d BUILD_BRANCH=fanboy-ubi2
   VERSION_BUILD_COMMIT=5b5fc0b16d` 覆盖，避免快照树 `git init` 产生的
   `r0-acca58d … master acca58d0` 版本串
 
