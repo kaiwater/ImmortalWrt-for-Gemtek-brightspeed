@@ -243,3 +243,16 @@ make -j$(nproc) world
   `1400 → {"result":"ok","actual_mhz":1400}`；
   `1600 → only OPP frequencies (700-1400 MHz) are supported without /dev/mem`
 - 代码：fanboy 分支 `fanboy-ubi2`（`f261932` + `d09c3f9`）
+
+## 15. 上游 fanboy ubi2 重写（2026-12-06）
+
+- fanboy `ubi2` 在 12-05 被 force-push：head `5b5fc0b16d` → `195a019f`，
+  与旧历史**无共同祖先**（仓库重新初始化），旧基线已不在新历史里
+- kernel 仍 6.18.66，mt76 仍 2026-10-28；XR1710G 相关净差异只有 4 处：
+  - 删除 mt76 `0008-wifi-mt76-mt7996-offload-5GHz-via-WDMA0.patch`
+  - 新增 `0219-wifi-mt76-mix-NPU-flow-hash-for-RPS.patch`
+  - 新增 packet steering：`99-packet-steering`（默认 `packet_steering=2`）+
+    netifd `60-packet-steering` hotplug（VAP 重建后补 RPS mask）
+  - 刷新 ASoC mediatek reg 补丁
+- 已应用到 `fanboy-ubi2` 分支（`a27d358`）与构建树，`git apply --check` 干净
+- 后续 rebase/同步以 `195a019f` 为基；`5b5fc0b16d` 只作为旧构建记录保留
