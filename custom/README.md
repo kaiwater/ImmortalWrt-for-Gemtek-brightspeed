@@ -19,7 +19,7 @@
   - OpenClash 的 LuCI 前端来自 feeds；内核由仓库内 `package/net/openclash-core`
     提供（钉在 OpenClash `core` 分支的固定 commit，装成
     `/etc/openclash/core/clash_meta`），首次启动无需联网下载内核
-- 应用：lucky、smartdns、ttyd、upnp、wol、filemanager、commands、zerotier、autoreboot、vlmcsd、ddns-go、rtp2httpd、btop、htop
+- 应用：lucky、ttyd、upnp、wol、filemanager、commands、zerotier、autoreboot、vlmcsd、ddns-go、rtp2httpd、btop、htop
 - 工具：chinadns-ng、coreutils、socat、screen、tcpdump、nano、iperf3、xz-utils、bc、hostapd-utils、umdns、dmesg、bind-dig、bash、at、openssl-util、openssh-client、zram
 - `libffi`：仅为构建期修复（python3 以 `--with-system-ffi` 编译但 feed 未声明 target libffi 依赖），不是用户功能
 

@@ -21,7 +21,7 @@ mt76    0936617d（2026-10-28）
 | 文件 | 作用 |
 |---|---|
 | `feeds.conf.default` | 换成 immortalwrt packages/luci + routing/telephony（pbodq2 原生只有 openwrt 三个源，缺 passwall/lucky/chinaDNS 等） |
-| `custom/config.fragment` | 应用层包（passwall、sing-box、xray、chinaDNS、OAF、smartdns-ui、lucky、工具集） |
+| `custom/config.fragment` | 应用层包（passwall、sing-box、xray、chinaDNS、OAF、lucky、工具集） |
 | `custom/files/**` | apk 源、channel_analysis 等 |
 | `1710-ubi.config` | 构建种子（`gemtek_xr1710g-ubi`，已对齐 apk-mbedtls/wpad-wolfssl） |
 | `package/oaf/**` | appfilter 7.0.2 + luci-app-oaf（从 kenzok8/small-package vendored） |
