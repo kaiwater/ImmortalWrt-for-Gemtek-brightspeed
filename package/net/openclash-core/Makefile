@@ -15,7 +15,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=openclash-core
-PKG_VERSION:=261e1995
+PKG_VERSION:=2026.10.12
 PKG_RELEASE:=1
 
 PKG_SOURCE:=clash-linux-arm64.tar.gz
@@ -37,6 +37,16 @@ define Package/$(PKG_NAME)/description
   Official OpenClash Meta (mihomo) core build for aarch64, installed as
   /etc/openclash/core/clash_meta so luci-app-openclash can run without
   downloading a core at runtime.
+endef
+
+# The tarball has no top-level directory (it contains only ./clash), so the
+# default Build/Prepare would unpack it next to PKG_BUILD_DIR instead of into
+# it.  Extract it explicitly.
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+	$(CP) $(DL_DIR)/$(PKG_SOURCE) $(PKG_BUILD_DIR)/
+	$(TAR) -xzf $(PKG_BUILD_DIR)/$(PKG_SOURCE) -C $(PKG_BUILD_DIR)
+	rm -f $(PKG_BUILD_DIR)/$(PKG_SOURCE)
 endef
 
 define Build/Compile
