@@ -61,3 +61,18 @@
 
 两者功能字符串一致，无公开 changelog、无编译日期。0.1111 实测 1.7G，
 维持官方版本，不采用 test build。
+
+## 无线 txpower 与 iPhone 关联失败（2026-12-09）
+
+- 现象：iPhone 18（随机 MAC）反复出现
+  `IEEE 802.11: did not acknowledge association response`；SAE 认证成功、
+  `association OK` 后立即 `deauthenticated`
+- 对比：mainline 的 `iw reg get` 对 CN `5150-5350` 报 **30 dBm**；
+  fanboy 镜像使用同版本 `wireless-regdb 2026.09.03` 时是 **20 dBm DFS**
+- 原因：mt7996 默认 30 dBm，近距离客户端接收饱和，收不到 association response
+- 处理：`wireless.radio1.txpower='20'`；`iw ... set txpower fixed 2000` 后
+  立即关联成功（2401.9 / 2401.9 Mbps，signal -43）
+- 兜底：`custom/files/etc/uci-defaults/99-wifi-txpower`，恢复出厂时若未设置
+  txpower 则写入 20
+- 待查：同 regdb 版本下，mainline 为什么把 CN DFS 频段报成 30 dBm
+  （可能是 cfg80211/驱动 reg 规则差异）

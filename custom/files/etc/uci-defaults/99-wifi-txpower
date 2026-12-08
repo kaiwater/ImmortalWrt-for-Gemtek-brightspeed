@@ -1,0 +1,9 @@
+#!/bin/sh
+# CN allows 20 dBm on the DFS channels (5250-5350). The mainline regdb/driver
+# advertises 30 dBm, and mt7996 then defaults to 30 dBm: a nearby client gets
+# saturated and fails to ACK the association response, reconnecting in a loop.
+# Cap the 5 GHz AP at 20 dBm unless the user already set a value.
+[ "$(uci -q get wireless.radio1.txpower)" ] || \
+	uci set wireless.radio1.txpower='20'
+uci commit wireless
+exit 0
