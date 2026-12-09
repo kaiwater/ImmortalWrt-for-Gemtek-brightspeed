@@ -14,7 +14,7 @@ GitHub / kernel.org 下载。这份缓存是**手工维护**的，本文件记�
 | HTTP（构建机访问） | `http://192.168.2.141/Openwrt_Package_Downloads/` |
 | 索引 | 同目录 `index.html`、`_manifest.tsv` |
 
-- 规模：约 4.4 GiB / 417 个文件（2026-12-09）
+- 规模：约 4.6 GiB / 428 个文件（2026-12-09 时点）
 - `_manifest.tsv`：每行 `文件名<TAB>大小<TAB>sha256<TAB>来源`
 - `_conflicts/<source>/`：不同构建机的同名不同 hash 版本
 - 来源列是构建机名：`main`、`qnap`、`cs02`、`cs02b`、`rax`、`be12` …
