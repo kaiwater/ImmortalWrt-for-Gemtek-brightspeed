@@ -33,7 +33,7 @@ This repository builds ImmortalWrt for the Gemtek/Brightspeed XR1710G
 - Validate on the device before releasing; back up firmware and
   `sysupgrade -b` config to iCloud first.
 - The daily upstream report is `scripts/upstream-report.sh` (the user sends
-  `1`); interpret content differences, not commit counts (some upstreams
+  `q1`); interpret content differences, not commit counts (some upstreams
   force-push/rewrite history).
 
 ## Key docs
