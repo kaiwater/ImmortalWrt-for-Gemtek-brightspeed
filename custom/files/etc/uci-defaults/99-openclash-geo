@@ -1,0 +1,17 @@
+#!/bin/sh
+# OpenClash geo data policy (2026-12-11):
+# - only ship mihomo's geoip.metadb (lite) and geosite.dat (full)
+# - never regenerate Country.mmdb: it has no service categories and shadows
+#   the metadb, breaking every GEOIP,<service> rule
+[ -f /etc/config/openclash ] || exit 0
+uci -q set openclash.config.geoip_auto_update='0'
+uci -q set openclash.config.geosite_auto_update='0'
+uci -q commit openclash
+cd /etc/openclash 2>/dev/null || exit 0
+for f in geoip.metadb geosite.dat; do
+	[ -f "/rom/etc/openclash/$f" ] && cp -f "/rom/etc/openclash/$f" "$f"
+done
+for f in Country.mmdb country-lite.mmdb country.mmdb geoip.dat geosite-lite.dat GeoSite.dat GeoIP.dat; do
+	[ -e "$f" ] && mv -f "$f" "$f.bak.$$"
+done
+exit 0

@@ -1,0 +1,28 @@
+From: kaiwater <kaiwater@users.noreply.github.com>
+Subject: [PATCH] luci-app-openclash: drop the legacy geo assets
+
+Only mihomo's geoip.metadb (lite) and geosite.dat (full) may ship.  The
+bundled Country.mmdb has no service categories and, in the default (non-dat)
+mode, mihomo loads it *before* geoip.metadb, which silently disables every
+GEOIP,<service> rule (telegram, netflix, google, ...).  GeoSite.dat is the old
+format and is replaced by geosite.dat.
+
+The two files come from custom/files/etc/openclash/.
+
+---
+diff --git a/applications/luci-app-openclash/Makefile b/applications/luci-app-openclash/Makefile
+--- a/applications/luci-app-openclash/Makefile
++++ b/applications/luci-app-openclash/Makefile
+@@ -25,6 +25,12 @@ define Package/$(PKG_NAME)/conffiles
+ define Build/Prepare
+ 	$(CP) $(CURDIR)/root $(PKG_BUILD_DIR)
+ 	$(CP) $(CURDIR)/luasrc $(PKG_BUILD_DIR)
++	# Ship only geoip.metadb/geosite.dat (custom/files); the legacy assets
++	# shadow the metadb service categories.
++	rm -f $(PKG_BUILD_DIR)/etc/openclash/Country.mmdb \
++	      $(PKG_BUILD_DIR)/etc/openclash/GeoSite.dat \
++	      $(PKG_BUILD_DIR)/etc/openclash/GeoIP.dat \
++	      $(PKG_BUILD_DIR)/etc/openclash/geosite-lite.dat
+ 	# Replace the @OPENCLASH_VERSION@ token with the package version (browser asset cache keys).
+ 	sed -i 's|@OPENCLASH_VERSION@|$(PKG_VERSION)|g' $(PKG_BUILD_DIR)/luasrc/openclash.lua $(PKG_BUILD_DIR)/luasrc/view/openclash/*.htm
+ 	$(foreach po,$(wildcard ${CURDIR}/po/zh-cn/*.po), \
