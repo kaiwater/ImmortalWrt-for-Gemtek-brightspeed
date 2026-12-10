@@ -100,6 +100,7 @@ define Device/gemtek_w1700k-ubi
 		    luci-app-w1700k-fancontrol \
 		    luci-app-wol \
 		    luci-app-usteer \
+		    hostapd-utils \
 		    -wpad-basic-mbedtls \
 		    wpad-wolfssl \
 		    -dnsmasq \
