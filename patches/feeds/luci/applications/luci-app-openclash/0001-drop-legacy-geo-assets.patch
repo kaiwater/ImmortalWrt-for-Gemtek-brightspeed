@@ -13,7 +13,7 @@ The two files come from custom/files/etc/openclash/.
 diff --git a/applications/luci-app-openclash/Makefile b/applications/luci-app-openclash/Makefile
 --- a/applications/luci-app-openclash/Makefile
 +++ b/applications/luci-app-openclash/Makefile
-@@ -25,6 +25,11 @@ define Package/$(PKG_NAME)/conffiles
+@@ -25,6 +25,12 @@ define Package/$(PKG_NAME)/conffiles
  define Build/Prepare
  	$(CP) $(CURDIR)/root $(PKG_BUILD_DIR)
  	$(CP) $(CURDIR)/luasrc $(PKG_BUILD_DIR)
