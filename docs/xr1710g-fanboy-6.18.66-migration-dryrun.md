@@ -256,3 +256,24 @@ make -j$(nproc) world
   - 刷新 ASoC mediatek reg 补丁
 - 已应用到 `fanboy-ubi2` 分支（`a27d358`）与构建树，`git apply --check` 干净
 - 后续 rebase/同步以 `195a019f` 为基；`5b5fc0b16d` 只作为旧构建记录保留
+
+## 16. fanboy-ubi2-next 跟进版（2026-12-11）
+
+- 上游：`OpenWRT-fanboy/OpenW1700k` `ubi2` @ `818b7e22`（kernel 6.18.66，
+  mt76 `2026-12-09` `d51a5f8f`）
+- overlay：`kaiwater/OpenWRT-W1700K-XR1710G` `fanboy-ubi2-next` @ `189f4ea4`
+  （旧历史是 squash 的，不能直接 rebase；取 `5b5fc0b1`→overlay 的 diff
+  重新打到 `818b7e22`）
+- 删除已进上游的 mt76 回填：`129`、`9994`、`9995`、`9996`、`9997`
+- NoTengoBattery NPU RX 所有权补丁只保留 refill 半边；dequeue 半边已被
+  `mt76_npu_rx_process_entry` 取代
+- `usteer` 因新 libpcap 的 `warn_unused_result` 与自带 `-Werror` 编不过，
+  加 `-Wno-error=unused-result` feed 补丁
+- OpenClash 完整版（`openclash-core`，mihomo 2026.10.12）+ geo 两件套；
+  恢复 `apk-mbedtls`，`hostapd-utils` 进 DEVICE_PACKAGES，带
+  `fping`/`mtr-nojson`/`nload`
+- LuCI NPU 页面把 `scaling_boost_frequencies` 合并进 `cpu_avail_freqs`，
+  1.25–1.4 GHz 可选（此前列表只到 1.2G）
+- 镜像：`20261211-130118`，sha256 `4ba47a5de31e98d231b1b333ff9451ec6111e509ef93c46aeb3345fb0889d52e`
+- 实机：kernel 6.18.66 / mt76 2026.12.09 / compat 2.0；OpenClash core 运行；
+  WAN 10G；5G EHT160；CPU 4 核 1.4 GHz
