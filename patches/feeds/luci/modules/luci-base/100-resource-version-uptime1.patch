@@ -1,0 +1,21 @@
+From: kaiwater <kaiwater@users.noreply.github.com>
+Subject: [PATCH] luci-base: bust the resource version cache for the uptime hotfix
+
+Append "-uptime1" to the luci.js version query so browsers fetch the
+updated view scripts (wireless.js with the Uptime column) instead of the
+cached copy.  The version stays <PKG_VERSION>-<pkgs_update_time>-uptime1,
+so every build still gets its own combination.
+
+---
+diff --git a/modules/luci-base/ucode/template/header.ut b/modules/luci-base/ucode/template/header.ut
+--- a/modules/luci-base/ucode/template/header.ut
++++ b/modules/luci-base/ucode/template/header.ut
+@@ -7,7 +7,7 @@
+ 	include(`themes/${theme}/header`);
+ -%}
+ 
+-<script src="{{ resource }}/luci.js?v={# PKG_VERSION #}-{{ pkgs_update_time }}"></script>
++<script src="{{ resource }}/luci.js?v={# PKG_VERSION #}-{{ pkgs_update_time }}-uptime1"></script>
+ <script>
+ 	L = new LuCI({{ replace(`${ {
+ 		media          : media,
