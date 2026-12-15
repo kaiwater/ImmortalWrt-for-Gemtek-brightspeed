@@ -1,0 +1,55 @@
+From: kaiwater <kaiwater@users.noreply.github.com>
+Subject: [PATCH] luci-mod-network: show associated STA uptime on the wireless page
+
+iwinfo assoclist already returns connected_time.  Add an Uptime column
+formatted with '%t'.format(connected_time), and bump the disconnect
+header column count from 6 to 7.
+
+Same change as wrt_core commit b7b1127, regenerated against this tree's
+luci-mod-network.
+
+---
+diff --git a/modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js b/modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js
+index 5c00e5b..872e574 100644
+--- a/modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js
++++ b/modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js
+@@ -744,6 +744,10 @@ return view.extend({
+ 			else
+ 				hint = name || ipv4 || ipv6 || '?';
+ 
++			let timestr = '-';
++			if (bss.connected_time > 0)
++				timestr = '%t'.format(bss.connected_time);
++
+ 			let row = [
+ 				E('span', {
+ 					'class': 'ifacebadge',
+@@ -766,7 +770,8 @@ return view.extend({
+ 					E('span', format_wifirate(bss.rx)),
+ 					E('br'),
+ 					E('span', format_wifirate(bss.tx))
+-				])
++				]),
++				timestr
+ 			];
+ 
+ 			if (bss.vlan) {
+@@ -788,7 +793,7 @@ return view.extend({
+ 			}
+ 
+ 			if (bss.network.isClientDisconnectSupported()) {
+-				if (table.firstElementChild.childNodes.length < 6)
++				if (table.firstElementChild.childNodes.length < 7)
+ 					table.firstElementChild.appendChild(E('th', { 'class': 'th cbi-section-actions'}));
+ 
+ 				row.push(E('button', {
+@@ -2690,7 +2695,8 @@ return view.extend({
+ 					E('th', { 'class': 'th hide-xs' }, _('MAC address')),
+ 					E('th', { 'class': 'th' }, _('Host')),
+ 					E('th', { 'class': 'th' }, _('Signal / Noise')),
+-					E('th', { 'class': 'th' }, _('RX Rate / TX Rate'))
++					E('th', { 'class': 'th' }, _('RX Rate / TX Rate')),
++					E('th', { 'class': 'th' }, _('Uptime'))
+ 				])
+ 			]);
+ 
