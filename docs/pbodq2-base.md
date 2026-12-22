@@ -156,3 +156,16 @@ beacon rate table，见 §5 2026-11-25）。
 6. 验证：board/kernel/mt76/OAF、MLO iperf3 → NAS 吞吐、测试期间
    `ppe/entries` 非零、passwall/LB、CA 黑名单、`dmesg` 无 SER/复位异常。
 7. 连续两个 tag 验证通过后，才考虑把发布线切到 pbodq2。
+
+## 8. 2026-12-23 构建记录（fanboy ubi2 81162574）
+
+- 源码基线：`OpenWRT-fanboy/OpenW1700k` `ubi2` @ `81162574962a`（2026-12-22），
+  `PBODQ2_BASE` 记录为 `fanboy-ubi2-20261222`
+- 构建树 overlay 提交：`1254742407`（`luci-app-openclash: remove legacy geo assets from the prepared root`）
+- 内置 OpenClash：`luci-app-openclash 0.48.002` + `openclash-core 2026.10.12-r1`；
+  geo 仅 `geoip.metadb` + `geosite.dat`，镜像不再包含旧 `Country.mmdb` / `GeoSite.dat`
+- 版本串：`ImmortalWrt pbodq2 XR1710G SNAPSHOT r0+39758-1254742407 20261222 214131 pbodq2 12547424`
+- 镜像：`immortalwrt-pbodq2-xr1710g-snapshot-20261222-214151-airoha-an7581-gemtek_xr1710g-ubi-squashfs-sysupgrade.itb`
+  （106,402,683 B，sha256 `a9da1cde9a5245b7a57dbcb855fcd28296e1a5b41388b9971173a1c50e429c72`）
+- 实机验证：保留配置刷入并正常启动；5G EHT160 ch36 + 2.4G、WAN 10G、OpenClash core 运行、
+  OAF、NPU v0.8、cpufreq performance @1.4GHz、dmesg 无 SER/复位/固件异常

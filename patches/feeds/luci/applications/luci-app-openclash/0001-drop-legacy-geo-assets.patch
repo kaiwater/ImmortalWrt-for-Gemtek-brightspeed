@@ -19,10 +19,10 @@ diff --git a/applications/luci-app-openclash/Makefile b/applications/luci-app-op
  	$(CP) $(CURDIR)/luasrc $(PKG_BUILD_DIR)
 +	# Ship only geoip.metadb/geosite.dat (custom/files); the legacy assets
 +	# shadow the metadb service categories.
-+	rm -f $(PKG_BUILD_DIR)/etc/openclash/Country.mmdb \
-+	      $(PKG_BUILD_DIR)/etc/openclash/GeoSite.dat \
-+	      $(PKG_BUILD_DIR)/etc/openclash/GeoIP.dat \
-+	      $(PKG_BUILD_DIR)/etc/openclash/geosite-lite.dat
++	rm -f $(PKG_BUILD_DIR)/root/etc/openclash/Country.mmdb \
++	      $(PKG_BUILD_DIR)/root/etc/openclash/GeoSite.dat \
++	      $(PKG_BUILD_DIR)/root/etc/openclash/GeoIP.dat \
++	      $(PKG_BUILD_DIR)/root/etc/openclash/geosite-lite.dat
  	# Replace the @OPENCLASH_VERSION@ token with the package version (browser asset cache keys).
  	sed -i 's|@OPENCLASH_VERSION@|$(PKG_VERSION)|g' $(PKG_BUILD_DIR)/luasrc/openclash.lua $(PKG_BUILD_DIR)/luasrc/view/openclash/*.htm
  	$(foreach po,$(wildcard ${CURDIR}/po/zh-cn/*.po), \
